@@ -28,7 +28,7 @@ painel físico seria apenas um cliente.
 | 4. Documento de projeto (padrões e diagrama) | [`docs/documento_projeto.md`](docs/documento_projeto.md) |
 | 5. Histórico de contribuições | `git log` / aba *Insights → Contributors* do GitHub |
 | 6. Declaração individual | [`docs/contribuicoes.md`](docs/contribuicoes.md) |
-| 7. Vídeo | roteiro em [`docs/roteiro_video.md`](docs/roteiro_video.md) |
+| 7. Vídeo | link enviado junto com a entrega |
 
 ## Como rodar
 
