@@ -1,0 +1,360 @@
+app/__init__.py
+    LOC: 1
+    LLOC: 1
+    SLOC: 0
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 0
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/config.py
+    LOC: 57
+    LLOC: 33
+    SLOC: 32
+    Comments: 0
+    Single comments: 2
+    Multi: 13
+    Blank: 10
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 23%
+app/main.py
+    LOC: 74
+    LLOC: 35
+    SLOC: 51
+    Comments: 0
+    Single comments: 0
+    Multi: 8
+    Blank: 15
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 11%
+app/dominio/__init__.py
+    LOC: 1
+    LLOC: 1
+    SLOC: 0
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 0
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/dominio/excecoes.py
+    LOC: 64
+    LLOC: 29
+    SLOC: 20
+    Comments: 0
+    Single comments: 7
+    Multi: 10
+    Blank: 27
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 16%
+app/dominio/dinheiro.py
+    LOC: 48
+    LLOC: 25
+    SLOC: 21
+    Comments: 0
+    Single comments: 2
+    Multi: 13
+    Blank: 12
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 27%
+app/dominio/regras.py
+    LOC: 16
+    LLOC: 8
+    SLOC: 7
+    Comments: 4
+    Single comments: 5
+    Multi: 0
+    Blank: 4
+    - Comment Stats
+        (C % L): 25%
+        (C % S): 57%
+        (C + M % L): 25%
+app/dominio/estoque.py
+    LOC: 99
+    LLOC: 57
+    SLOC: 58
+    Comments: 0
+    Single comments: 7
+    Multi: 11
+    Blank: 23
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 11%
+app/dominio/estados.py
+    LOC: 142
+    LLOC: 79
+    SLOC: 71
+    Comments: 0
+    Single comments: 13
+    Multi: 10
+    Blank: 48
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 7%
+app/dominio/pedido.py
+    LOC: 11
+    LLOC: 7
+    SLOC: 5
+    Comments: 0
+    Single comments: 2
+    Multi: 0
+    Blank: 4
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/dominio/dados_iniciais.py
+    LOC: 46
+    LLOC: 33
+    SLOC: 32
+    Comments: 0
+    Single comments: 3
+    Multi: 0
+    Blank: 11
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/dominio/relogio.py
+    LOC: 20
+    LLOC: 13
+    SLOC: 8
+    Comments: 0
+    Single comments: 5
+    Multi: 0
+    Blank: 7
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/persistencia/__init__.py
+    LOC: 1
+    LLOC: 1
+    SLOC: 0
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 0
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/persistencia/modelos.py
+    LOC: 85
+    LLOC: 84
+    SLOC: 51
+    Comments: 0
+    Single comments: 8
+    Multi: 0
+    Blank: 26
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/persistencia/banco.py
+    LOC: 72
+    LLOC: 29
+    SLOC: 51
+    Comments: 0
+    Single comments: 2
+    Multi: 8
+    Blank: 11
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 11%
+app/persistencia/repositorios.py
+    LOC: 143
+    LLOC: 94
+    SLOC: 89
+    Comments: 2
+    Single comments: 20
+    Multi: 0
+    Blank: 34
+    - Comment Stats
+        (C % L): 1%
+        (C % S): 2%
+        (C + M % L): 1%
+app/persistencia/unidade_trabalho.py
+    LOC: 54
+    LLOC: 30
+    SLOC: 32
+    Comments: 0
+    Single comments: 3
+    Multi: 6
+    Blank: 13
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 11%
+app/servicos/__init__.py
+    LOC: 1
+    LLOC: 1
+    SLOC: 0
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 0
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/servicos/dtos.py
+    LOC: 128
+    LLOC: 106
+    SLOC: 85
+    Comments: 0
+    Single comments: 11
+    Multi: 4
+    Blank: 28
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 3%
+app/servicos/preparo.py
+    LOC: 36
+    LLOC: 23
+    SLOC: 22
+    Comments: 0
+    Single comments: 2
+    Multi: 5
+    Blank: 7
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 14%
+app/servicos/cliente_servico.py
+    LOC: 189
+    LLOC: 103
+    SLOC: 137
+    Comments: 0
+    Single comments: 5
+    Multi: 25
+    Blank: 22
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 13%
+app/servicos/operador_servico.py
+    LOC: 176
+    LLOC: 102
+    SLOC: 129
+    Comments: 1
+    Single comments: 8
+    Multi: 14
+    Blank: 25
+    - Comment Stats
+        (C % L): 1%
+        (C % S): 1%
+        (C + M % L): 9%
+app/servicos/autenticacao_servico.py
+    LOC: 82
+    LLOC: 50
+    SLOC: 48
+    Comments: 0
+    Single comments: 4
+    Multi: 13
+    Blank: 17
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 16%
+app/api/__init__.py
+    LOC: 1
+    LLOC: 1
+    SLOC: 0
+    Comments: 0
+    Single comments: 1
+    Multi: 0
+    Blank: 0
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/api/esquemas.py
+    LOC: 270
+    LLOC: 195
+    SLOC: 164
+    Comments: 3
+    Single comments: 29
+    Multi: 0
+    Blank: 77
+    - Comment Stats
+        (C % L): 1%
+        (C % S): 2%
+        (C + M % L): 1%
+app/api/erros.py
+    LOC: 83
+    LLOC: 43
+    SLOC: 64
+    Comments: 0
+    Single comments: 3
+    Multi: 0
+    Blank: 16
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/api/dependencias.py
+    LOC: 40
+    LLOC: 23
+    SLOC: 21
+    Comments: 0
+    Single comments: 5
+    Multi: 0
+    Blank: 14
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+app/api/rotas_cliente.py
+    LOC: 99
+    LLOC: 39
+    SLOC: 68
+    Comments: 0
+    Single comments: 7
+    Multi: 4
+    Blank: 20
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 4%
+app/api/rotas_operador.py
+    LOC: 107
+    LLOC: 43
+    SLOC: 78
+    Comments: 0
+    Single comments: 8
+    Multi: 0
+    Blank: 21
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 0%
+        (C + M % L): 0%
+** Total **
+    LOC: 2146
+    LLOC: 1288
+    SLOC: 1344
+    Comments: 10
+    Single comments: 166
+    Multi: 144
+    Blank: 492
+    - Comment Stats
+        (C % L): 0%
+        (C % S): 1%
+        (C + M % L): 7%

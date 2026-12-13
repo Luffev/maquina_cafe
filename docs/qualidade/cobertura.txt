@@ -1,0 +1,42 @@
+........................................................................ [ 30%]
+........................................................................ [ 60%]
+........................................................................ [ 90%]
+......................                                                   [100%]
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.11.15-final-0 _______________
+
+Name                                   Stmts   Miss Branch BrPart  Cover   Missing
+----------------------------------------------------------------------------------
+app/__init__.py                            0      0      0      0   100%
+app/api/__init__.py                        0      0      0      0   100%
+app/api/dependencias.py                   18      0      0      0   100%
+app/api/erros.py                          35      0      6      0   100%
+app/api/esquemas.py                      106      0      0      0   100%
+app/api/rotas_cliente.py                  30      0      0      0   100%
+app/api/rotas_operador.py                 33      0      2      0   100%
+app/config.py                             25      0      4      0   100%
+app/dominio/__init__.py                    0      0      0      0   100%
+app/dominio/dados_iniciais.py             19      0      0      0   100%
+app/dominio/dinheiro.py                   21      0      6      0   100%
+app/dominio/estados.py                    62      1      0      0    98%   65
+app/dominio/estoque.py                    42      0      6      0   100%
+app/dominio/excecoes.py                   20      0      0      0   100%
+app/dominio/pedido.py                      5      0      0      0   100%
+app/dominio/regras.py                      7      0      0      0   100%
+app/dominio/relogio.py                     7      0      0      0   100%
+app/main.py                               33      0      0      0   100%
+app/persistencia/__init__.py               0      0      0      0   100%
+app/persistencia/banco.py                 24      1      6      1    93%   25
+app/persistencia/modelos.py               46      0      0      0   100%
+app/persistencia/repositorios.py          64      0      2      0   100%
+app/persistencia/unidade_trabalho.py      27      0      0      0   100%
+app/servicos/__init__.py                   0      0      0      0   100%
+app/servicos/autenticacao_servico.py      41      0      6      0   100%
+app/servicos/cliente_servico.py           93      0     14      0   100%
+app/servicos/dtos.py                      62      0      0      0   100%
+app/servicos/operador_servico.py          91      0     10      0   100%
+app/servicos/preparo.py                   20      0      4      0   100%
+----------------------------------------------------------------------------------
+TOTAL                                    931      2     66      1    99%
+Required test coverage of 75.0% reached. Total coverage: 99.70%
+238 passed in 7.81s

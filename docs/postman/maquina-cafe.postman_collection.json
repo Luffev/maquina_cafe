@@ -1,0 +1,1116 @@
+{
+  "info": {
+    "name": "Máquina de Café - fluxo completo",
+    "description": "Roda em ordem contra uma máquina recém-iniciada (banco vazio). Ajuste as variáveis usuario/senha para os valores de OPERADOR_USUARIO/OPERADOR_SENHA.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Cliente - fluxo do enunciado",
+      "item": [
+        {
+          "name": "1. Cardápio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/produtos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "produtos"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"5 bebidas\", () => pm.expect(pm.response.json()).to.have.length(5));",
+                  "pm.test(\"Cappuccino é o id 4\", () => pm.expect(pm.response.json()[3].nome).to.eql(\"Cappuccino\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "2. Status inicial",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "status"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"estado == PRONTA\", () => pm.expect(pm.response.json().estado).to.eql(\"PRONTA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "3. Inserir R$ 10,00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/credito",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "credito"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 10.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"credito == 10\", () => pm.expect(pm.response.json().credito).to.eql(10));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. Pedir cappuccino com 2 açúcares",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": 4,\n  \"acucar\": 2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"status == EM_PREPARO\", () => pm.expect(pm.response.json().status).to.eql(\"EM_PREPARO\"));",
+                  "pm.test(\"creditoRestante == 3.5\", () => pm.expect(pm.response.json().creditoRestante).to.eql(3.5));",
+                  "pm.collectionVariables.set(\"pedidoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Novo pedido durante o preparo (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": 1,\n  \"acucar\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"erro == MAQUINA_OCUPADA\", () => pm.expect(pm.response.json().erro).to.eql(\"MAQUINA_OCUPADA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Consultar pedido após 12 s",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// Aguarda o tempo de preparo do cappuccino (12 s).",
+                  "setTimeout(() => {}, 12500);"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status == CONCLUIDO\", () => pm.expect(pm.response.json().status).to.eql(\"CONCLUIDO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "7. Crédito insuficiente (402)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": 5,\n  \"acucar\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 402\", () => pm.response.to.have.status(402));",
+                  "pm.test(\"erro == CREDITO_INSUFICIENTE\", () => pm.expect(pm.response.json().erro).to.eql(\"CREDITO_INSUFICIENTE\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "8. Pedir troco",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/troco",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "troco"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"valorDevolvido == 3.5\", () => pm.expect(pm.response.json().valorDevolvido).to.eql(3.5));",
+                  "pm.test(\"credito == 0\", () => pm.expect(pm.response.json().credito).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Operador",
+      "item": [
+        {
+          "name": "9. Estoque sem token (401)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/operador/estoque",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "estoque"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+                  "pm.test(\"erro == NAO_AUTORIZADO\", () => pm.expect(pm.response.json().erro).to.eql(\"NAO_AUTORIZADO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "10. Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "login"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usuario\": \"{{usuario}}\",\n  \"senha\": \"{{senha}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "11. Estoque com token",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/estoque",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "estoque"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"leite em 900 ml\", () => pm.expect(pm.response.json().reservatorios[2].atual).to.eql(900));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "12. Reabastecer fora da manutenção (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/estoque/reabastecer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "estoque",
+                "reabastecer"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"leite\",\n  \"quantidade\": 100\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "13. Entrar em manutenção",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/manutencao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "manutencao"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acao\": \"entrar\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"estado == MANUTENCAO\", () => pm.expect(pm.response.json().estado).to.eql(\"MANUTENCAO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "14. Crédito em manutenção (503)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/credito",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "credito"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 1.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 503\", () => pm.response.to.have.status(503));",
+                  "pm.test(\"erro == EM_MANUTENCAO\", () => pm.expect(pm.response.json().erro).to.eql(\"EM_MANUTENCAO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "15. Reabastecer 100 ml de leite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/estoque/reabastecer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "estoque",
+                "reabastecer"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"leite\",\n  \"quantidade\": 100\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"atual == 1000\", () => pm.expect(pm.response.json().atual).to.eql(1000));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "16. Reabastecer acima da capacidade (422)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/estoque/reabastecer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "estoque",
+                "reabastecer"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"item\": \"leite\",\n  \"quantidade\": 1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+                  "pm.test(\"erro == CAPACIDADE_EXCEDIDA\", () => pm.expect(pm.response.json().erro).to.eql(\"CAPACIDADE_EXCEDIDA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "17. Registrar limpeza",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/limpeza",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "limpeza"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"preparosDesdeLimpeza == 0\", () => pm.expect(pm.response.json().preparosDesdeLimpeza).to.eql(0));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "18. Sair da manutenção",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/manutencao",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "manutencao"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"acao\": \"sair\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"estado == PRONTA\", () => pm.expect(pm.response.json().estado).to.eql(\"PRONTA\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "19. Alterar preço do expresso",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/produtos/1/preco",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "produtos",
+                "1",
+                "preco"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"preco\": 4.2\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"preco == 4.2\", () => pm.expect(pm.response.json().preco).to.eql(4.2));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "20. Relatório de vendas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/operador/relatorio",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "operador",
+                "relatorio"
+              ]
+            },
+            "description": "Aceita ?inicio=AAAA-MM-DD&fim=AAAA-MM-DD (inclusivos)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"quantidadeTotal == 1\", () => pm.expect(pm.response.json().quantidadeTotal).to.eql(1));",
+                  "pm.test(\"faturamentoTotal == 6.5\", () => pm.expect(pm.response.json().faturamentoTotal).to.eql(6.5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Erros e cancelamento",
+      "item": [
+        {
+          "name": "21. Valor de crédito não aceito (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/credito",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "credito"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 3.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro == VALOR_NAO_ACEITO\", () => pm.expect(pm.response.json().erro).to.eql(\"VALOR_NAO_ACEITO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "22. Açúcar fora de 0 a 3 (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": 1,\n  \"acucar\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"erro == DADOS_INVALIDOS\", () => pm.expect(pm.response.json().erro).to.eql(\"DADOS_INVALIDOS\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "23. Bebida inexistente (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": 99,\n  \"acucar\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"erro == PRODUTO_NAO_ENCONTRADO\", () => pm.expect(pm.response.json().erro).to.eql(\"PRODUTO_NAO_ENCONTRADO\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "24. Inserir R$ 5,00",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/credito",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "credito"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"valor\": 5.0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"credito == 5\", () => pm.expect(pm.response.json().credito).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "25. Pedir expresso (novo preço)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"produtoId\": 1,\n  \"acucar\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"preco == 4.2\", () => pm.expect(pm.response.json().preco).to.eql(4.2));",
+                  "pm.collectionVariables.set(\"pedidoId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "26. Cancelar pedido em preparo",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "cancelar"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"status == CANCELADO\", () => pm.expect(pm.response.json().status).to.eql(\"CANCELADO\"));",
+                  "pm.test(\"credito == 5\", () => pm.expect(pm.response.json().credito).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "27. Cancelar de novo (409)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/{{pedidoId}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "{{pedidoId}}",
+                "cancelar"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));",
+                  "pm.test(\"erro == PEDIDO_NAO_CANCELAVEL\", () => pm.expect(pm.response.json().erro).to.eql(\"PEDIDO_NAO_CANCELAVEL\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "28. Pedido inexistente (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pedidos/9999",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pedidos",
+                "9999"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "29. Troco final",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/troco",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "troco"
+              ]
+            },
+            "description": ""
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"valorDevolvido == 5\", () => pm.expect(pm.response.json().valorDevolvido).to.eql(5));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8000"
+    },
+    {
+      "key": "usuario",
+      "value": "operador"
+    },
+    {
+      "key": "senha",
+      "value": "troque-esta-senha"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
+    }
+  ]
+}

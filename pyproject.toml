@@ -1,0 +1,41 @@
+[project]
+name = "maquina-cafe"
+version = "1.0.0"
+description = "API REST de uma máquina de café automática (ESI - EACH/USP)"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 75
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/W: pycodestyle · F: pyflakes · I: imports · B: bugbear · C90: complexidade
+# N: nomes · UP: pyupgrade · SIM: simplificações · PL: pylint · RUF: regras do ruff
+select = ["E", "W", "F", "I", "B", "C90", "N", "UP", "SIM", "PL", "RUF"]
+ignore = [
+    "N815",    # camelCase nos esquemas JSON é intencional (contrato da API)
+    "RUF001",  # caracteres em português nas mensagens
+    "RUF002",
+    "RUF003",
+    "B008",    # Query()/Depends() em parâmetros é o padrão do FastAPI
+    "N818",    # exceções nomeadas em português (ErroDominio), sem sufixo "Error"
+]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["PLR2004", "PLR0913", "E501"]

@@ -1,0 +1,1638 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API da Máquina de Café",
+    "description": "\nBack-end de uma máquina de café automática.\n\n**Fluxo do cliente:** `GET /produtos` → `POST /credito` → `POST /pedidos` →\n`GET /pedidos/{id}` → `POST /troco`.\n\n**Operador:** faça `POST /operador/login`, copie o token e clique em\n*Authorize*. Para reabastecer ou limpar, entre antes em manutenção.\n\nTodos os erros seguem o formato `{\"erro\": \"CODIGO\", \"mensagem\": \"...\"}`.\n",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/produtos": {
+      "get": {
+        "tags": [
+          "Cliente"
+        ],
+        "summary": "Cardápio",
+        "description": "Cardápio com preço, tempo de preparo e disponibilidade (RN10).",
+        "operationId": "listar_produtos_produtos_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProdutoResposta"
+                  },
+                  "type": "array",
+                  "title": "Response Listar Produtos Produtos Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/status": {
+      "get": {
+        "tags": [
+          "Cliente"
+        ],
+        "summary": "Estado da máquina",
+        "description": "Estado da máquina, crédito atual e contador de preparos desde a limpeza.",
+        "operationId": "consultar_status_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/credito": {
+      "post": {
+        "tags": [
+          "Cliente"
+        ],
+        "summary": "Inserir crédito",
+        "description": "RN01: aceita R$ 0,50, 1, 2, 5, 10 ou 20; o total não passa de R$ 50,00.\n\nSó é aceito com a máquina PRONTA (409 se preparando, 503 em manutenção ou\naguardando limpeza).",
+        "operationId": "inserir_credito_credito_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditoRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreditoResposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/troco": {
+      "post": {
+        "tags": [
+          "Cliente"
+        ],
+        "summary": "Pedir troco",
+        "description": "RN06: devolve todo o crédito restante, em qualquer estado.",
+        "operationId": "devolver_troco_troco_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrocoResposta"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos": {
+      "post": {
+        "tags": [
+          "Cliente"
+        ],
+        "summary": "Criar pedido",
+        "description": "RN02 a RN04: cobra, consome o estoque e inicia o preparo.",
+        "operationId": "criar_pedido_pedidos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoCriadoResposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment Required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{pedido_id}": {
+      "get": {
+        "tags": [
+          "Cliente"
+        ],
+        "summary": "Consultar pedido",
+        "description": "Status do pedido, recalculado a partir do horário previsto de término (RN04).",
+        "operationId": "consultar_pedido_pedidos__pedido_id__get",
+        "parameters": [
+          {
+            "name": "pedido_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pedido Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pedidos/{pedido_id}/cancelar": {
+      "post": {
+        "tags": [
+          "Cliente"
+        ],
+        "summary": "Cancelar pedido",
+        "description": "RN05: só EM_PREPARO; o valor volta ao crédito, os ingredientes não voltam.",
+        "operationId": "cancelar_pedido_pedidos__pedido_id__cancelar_post",
+        "parameters": [
+          {
+            "name": "pedido_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Pedido Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PedidoCanceladoResposta"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operador/login": {
+      "post": {
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Login do operador",
+        "description": "Confere usuário e senha (variáveis de ambiente) e devolve um token.",
+        "operationId": "login_operador_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operador/estoque": {
+      "get": {
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Níveis do estoque",
+        "description": "Nível de cada reservatório e alertas de nível baixo.",
+        "operationId": "consultar_estoque_operador_estoque_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EstoqueResposta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/estoque/reabastecer": {
+      "post": {
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Reabastecer item",
+        "description": "RN09: soma a quantidade ao reservatório; só em MANUTENCAO e até a capacidade.",
+        "operationId": "reabastecer_operador_estoque_reabastecer_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReabastecerRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReservatorioResposta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/produtos/{produto_id}/preco": {
+      "put": {
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Alterar preço",
+        "description": "RN10: altera o preço de uma bebida (maior que zero).",
+        "operationId": "alterar_preco_operador_produtos__produto_id__preco_put",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "produto_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Produto Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrecoRequisicao"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProdutoResposta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/operador/manutencao": {
+      "post": {
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Entrar/sair da manutenção",
+        "description": "RN08: ``entrar`` (de PRONTA ou AGUARDANDO_LIMPEZA) ou ``sair``.",
+        "operationId": "manutencao_operador_manutencao_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ManutencaoRequisicao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResposta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/limpeza": {
+      "post": {
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Registrar limpeza",
+        "description": "RN07: zera o contador de preparos; só em MANUTENCAO.",
+        "operationId": "registrar_limpeza_operador_limpeza_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatusResposta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      }
+    },
+    "/operador/relatorio": {
+      "get": {
+        "tags": [
+          "Operador"
+        ],
+        "summary": "Relatório de vendas",
+        "description": "RN12: quantidade e faturamento, total e por bebida. Cancelados não entram.",
+        "operationId": "relatorio_operador_relatorio_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "inicio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Data inicial (AAAA-MM-DD), inclusiva.",
+              "title": "Inicio"
+            },
+            "description": "Data inicial (AAAA-MM-DD), inclusiva."
+          },
+          {
+            "name": "fim",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Data final (AAAA-MM-DD), inclusiva.",
+              "title": "Fim"
+            },
+            "description": "Data final (AAAA-MM-DD), inclusiva."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelatorioResposta"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token ausente ou inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErroResposta"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreditoRequisicao": {
+        "properties": {
+          "valor": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Valor",
+            "description": "Aceitos: 0.50, 1.00, 2.00, 5.00, 10.00, 20.00."
+          }
+        },
+        "type": "object",
+        "required": [
+          "valor"
+        ],
+        "title": "CreditoRequisicao",
+        "description": "Valor inserido pelo cliente.",
+        "examples": [
+          {
+            "valor": 10.0
+          }
+        ]
+      },
+      "CreditoResposta": {
+        "properties": {
+          "credito": {
+            "type": "number",
+            "title": "Credito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "credito"
+        ],
+        "title": "CreditoResposta",
+        "description": "Crédito acumulado."
+      },
+      "ErroResposta": {
+        "properties": {
+          "erro": {
+            "type": "string",
+            "title": "Erro",
+            "examples": [
+              "MAQUINA_OCUPADA"
+            ]
+          },
+          "mensagem": {
+            "type": "string",
+            "title": "Mensagem",
+            "examples": [
+              "A máquina está preparando outra bebida."
+            ]
+          },
+          "detalhes": {
+            "anyOf": [
+              {
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detalhes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "erro",
+          "mensagem"
+        ],
+        "title": "ErroResposta",
+        "description": "Formato padrão de todas as respostas de erro."
+      },
+      "EstoqueResposta": {
+        "properties": {
+          "reservatorios": {
+            "items": {
+              "$ref": "#/components/schemas/ReservatorioResposta"
+            },
+            "type": "array",
+            "title": "Reservatorios"
+          },
+          "alertas": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "type": "array",
+            "title": "Alertas"
+          }
+        },
+        "type": "object",
+        "required": [
+          "reservatorios",
+          "alertas"
+        ],
+        "title": "EstoqueResposta",
+        "description": "Todos os reservatórios e a lista de itens em alerta."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Item": {
+        "type": "string",
+        "enum": [
+          "agua",
+          "cafe",
+          "leite",
+          "chocolate",
+          "acucar",
+          "copos"
+        ],
+        "title": "Item",
+        "description": "Reservatórios da máquina."
+      },
+      "LoginRequisicao": {
+        "properties": {
+          "usuario": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Usuario"
+          },
+          "senha": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Senha"
+          }
+        },
+        "type": "object",
+        "required": [
+          "usuario",
+          "senha"
+        ],
+        "title": "LoginRequisicao",
+        "description": "Credenciais do operador.",
+        "examples": [
+          {
+            "senha": "sua-senha",
+            "usuario": "operador"
+          }
+        ]
+      },
+      "LoginResposta": {
+        "properties": {
+          "token": {
+            "type": "string",
+            "title": "Token"
+          },
+          "tipo": {
+            "type": "string",
+            "const": "Bearer",
+            "title": "Tipo",
+            "default": "Bearer"
+          },
+          "expiraEm": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expiraem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "token",
+          "expiraEm"
+        ],
+        "title": "LoginResposta",
+        "description": "Token a ser enviado em ``Authorization: Bearer <token>``."
+      },
+      "ManutencaoRequisicao": {
+        "properties": {
+          "acao": {
+            "type": "string",
+            "enum": [
+              "entrar",
+              "sair"
+            ],
+            "title": "Acao"
+          }
+        },
+        "type": "object",
+        "required": [
+          "acao"
+        ],
+        "title": "ManutencaoRequisicao",
+        "description": "Entrar ou sair do modo de manutenção.",
+        "examples": [
+          {
+            "acao": "entrar"
+          }
+        ]
+      },
+      "PedidoCanceladoResposta": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "produtoId": {
+            "type": "integer",
+            "title": "Produtoid"
+          },
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          },
+          "acucar": {
+            "type": "integer",
+            "title": "Acucar"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "EM_PREPARO",
+              "CONCLUIDO",
+              "CANCELADO"
+            ],
+            "title": "Status"
+          },
+          "preco": {
+            "type": "number",
+            "title": "Preco"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criadoem"
+          },
+          "previsaoTermino": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Previsaotermino"
+          },
+          "finalizadoEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalizadoem"
+          },
+          "credito": {
+            "type": "number",
+            "title": "Credito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "produtoId",
+          "produto",
+          "acucar",
+          "status",
+          "preco",
+          "criadoEm",
+          "previsaoTermino",
+          "finalizadoEm",
+          "credito"
+        ],
+        "title": "PedidoCanceladoResposta",
+        "description": "Pedido cancelado e o crédito após a devolução."
+      },
+      "PedidoCriadoResposta": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "produtoId": {
+            "type": "integer",
+            "title": "Produtoid"
+          },
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          },
+          "acucar": {
+            "type": "integer",
+            "title": "Acucar"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "EM_PREPARO",
+              "CONCLUIDO",
+              "CANCELADO"
+            ],
+            "title": "Status"
+          },
+          "preco": {
+            "type": "number",
+            "title": "Preco"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criadoem"
+          },
+          "previsaoTermino": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Previsaotermino"
+          },
+          "finalizadoEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalizadoem"
+          },
+          "creditoRestante": {
+            "type": "number",
+            "title": "Creditorestante"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "produtoId",
+          "produto",
+          "acucar",
+          "status",
+          "preco",
+          "criadoEm",
+          "previsaoTermino",
+          "finalizadoEm",
+          "creditoRestante"
+        ],
+        "title": "PedidoCriadoResposta",
+        "description": "Pedido recém-criado e o crédito que sobrou."
+      },
+      "PedidoRequisicao": {
+        "properties": {
+          "produtoId": {
+            "type": "integer",
+            "title": "Produtoid"
+          },
+          "acucar": {
+            "type": "integer",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Acucar",
+            "description": "Porções de 5 g (0 a 3).",
+            "default": 0
+          }
+        },
+        "type": "object",
+        "required": [
+          "produtoId"
+        ],
+        "title": "PedidoRequisicao",
+        "description": "Bebida escolhida e porções de açúcar.",
+        "examples": [
+          {
+            "acucar": 2,
+            "produtoId": 4
+          }
+        ]
+      },
+      "PedidoResposta": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "produtoId": {
+            "type": "integer",
+            "title": "Produtoid"
+          },
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          },
+          "acucar": {
+            "type": "integer",
+            "title": "Acucar"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "EM_PREPARO",
+              "CONCLUIDO",
+              "CANCELADO"
+            ],
+            "title": "Status"
+          },
+          "preco": {
+            "type": "number",
+            "title": "Preco"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Criadoem"
+          },
+          "previsaoTermino": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Previsaotermino"
+          },
+          "finalizadoEm": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finalizadoem"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "produtoId",
+          "produto",
+          "acucar",
+          "status",
+          "preco",
+          "criadoEm",
+          "previsaoTermino",
+          "finalizadoEm"
+        ],
+        "title": "PedidoResposta",
+        "description": "Pedido e seu status."
+      },
+      "PrecoRequisicao": {
+        "properties": {
+          "preco": {
+            "anyOf": [
+              {
+                "type": "number",
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Preco"
+          }
+        },
+        "type": "object",
+        "required": [
+          "preco"
+        ],
+        "title": "PrecoRequisicao",
+        "description": "Novo preço da bebida.",
+        "examples": [
+          {
+            "preco": 5.0
+          }
+        ]
+      },
+      "ProdutoResposta": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "nome": {
+            "type": "string",
+            "title": "Nome"
+          },
+          "preco": {
+            "type": "number",
+            "title": "Preco"
+          },
+          "tempoPreparo": {
+            "type": "integer",
+            "title": "Tempopreparo",
+            "description": "Tempo de preparo em segundos."
+          },
+          "disponivel": {
+            "type": "boolean",
+            "title": "Disponivel",
+            "description": "Há estoque para preparar a bebida agora."
+          },
+          "ingredientes": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Ingredientes",
+            "description": "Receita: ml de água/leite, g de café/chocolate."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "nome",
+          "preco",
+          "tempoPreparo",
+          "disponivel",
+          "ingredientes"
+        ],
+        "title": "ProdutoResposta",
+        "description": "Bebida do cardápio."
+      },
+      "ReabastecerRequisicao": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/Item"
+          },
+          "quantidade": {
+            "type": "integer",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "description": "ml, g ou unidades, conforme o item."
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "quantidade"
+        ],
+        "title": "ReabastecerRequisicao",
+        "description": "Item e quantidade a repor.",
+        "examples": [
+          {
+            "item": "leite",
+            "quantidade": 100
+          }
+        ]
+      },
+      "RelatorioResposta": {
+        "properties": {
+          "inicio": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inicio"
+          },
+          "fim": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fim"
+          },
+          "quantidadeTotal": {
+            "type": "integer",
+            "title": "Quantidadetotal"
+          },
+          "faturamentoTotal": {
+            "type": "number",
+            "title": "Faturamentototal"
+          },
+          "porBebida": {
+            "items": {
+              "$ref": "#/components/schemas/VendaBebidaResposta"
+            },
+            "type": "array",
+            "title": "Porbebida"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inicio",
+          "fim",
+          "quantidadeTotal",
+          "faturamentoTotal",
+          "porBebida"
+        ],
+        "title": "RelatorioResposta",
+        "description": "Vendas e faturamento do período."
+      },
+      "ReservatorioResposta": {
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/Item"
+          },
+          "atual": {
+            "type": "integer",
+            "title": "Atual"
+          },
+          "capacidade": {
+            "type": "integer",
+            "title": "Capacidade"
+          },
+          "limiteAlerta": {
+            "type": "integer",
+            "title": "Limitealerta"
+          },
+          "nivelBaixo": {
+            "type": "boolean",
+            "title": "Nivelbaixo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "item",
+          "atual",
+          "capacidade",
+          "limiteAlerta",
+          "nivelBaixo"
+        ],
+        "title": "ReservatorioResposta",
+        "description": "Nível de um reservatório."
+      },
+      "StatusResposta": {
+        "properties": {
+          "estado": {
+            "type": "string",
+            "enum": [
+              "PRONTA",
+              "PREPARANDO",
+              "AGUARDANDO_LIMPEZA",
+              "MANUTENCAO"
+            ],
+            "title": "Estado"
+          },
+          "credito": {
+            "type": "number",
+            "title": "Credito"
+          },
+          "pedidoAtualId": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pedidoatualid"
+          },
+          "preparosDesdeLimpeza": {
+            "type": "integer",
+            "title": "Preparosdesdelimpeza"
+          },
+          "ultimaLimpeza": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ultimalimpeza"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado",
+          "credito",
+          "pedidoAtualId",
+          "preparosDesdeLimpeza",
+          "ultimaLimpeza"
+        ],
+        "title": "StatusResposta",
+        "description": "Estado da máquina."
+      },
+      "TrocoResposta": {
+        "properties": {
+          "valorDevolvido": {
+            "type": "number",
+            "title": "Valordevolvido"
+          },
+          "credito": {
+            "type": "number",
+            "title": "Credito"
+          }
+        },
+        "type": "object",
+        "required": [
+          "valorDevolvido",
+          "credito"
+        ],
+        "title": "TrocoResposta",
+        "description": "Resultado do pedido de troco."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "VendaBebidaResposta": {
+        "properties": {
+          "produtoId": {
+            "type": "integer",
+            "title": "Produtoid"
+          },
+          "produto": {
+            "type": "string",
+            "title": "Produto"
+          },
+          "quantidade": {
+            "type": "integer",
+            "title": "Quantidade"
+          },
+          "faturamento": {
+            "type": "number",
+            "title": "Faturamento"
+          }
+        },
+        "type": "object",
+        "required": [
+          "produtoId",
+          "produto",
+          "quantidade",
+          "faturamento"
+        ],
+        "title": "VendaBebidaResposta",
+        "description": "Vendas de uma bebida."
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "type": "http",
+        "description": "Token obtido em /operador/login.",
+        "scheme": "bearer"
+      }
+    }
+  }
+}
