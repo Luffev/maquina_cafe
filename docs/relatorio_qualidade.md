@@ -9,9 +9,9 @@ ruff 0.17, radon 6.0.
 | Conjunto | Pasta | Testes | O que exercita |
 |---|---|---:|---|
 | Unitários | `tests/unitarios` | 84 | Domínio puro: estados, consumo, dinheiro, configuração, mapeamento de erros |
-| Serviços | `tests/servicos` | 85 | Casos de uso com SQLite em memória e relógio controlado |
+| Serviços | `tests/servicos` | 89 | Casos de uso com SQLite em memória e relógio controlado |
 | Integração | `tests/integracao` | 69 | Requisições HTTP completas, persistência entre reinícios, OpenAPI |
-| **Total** | | **238** | 238 aprovados, 0 falhas, ~8 s |
+| **Total** | | **242** | 242 aprovados, 0 falhas, ~8 s |
 
 Além disso, a coleção Postman (`docs/postman/`) foi executada com o Newman
 contra o servidor real: 29 requisições, 60 asserções, 0 falhas.
