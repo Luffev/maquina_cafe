@@ -1,8 +1,12 @@
 # API REST da Máquina de Café
 
-| Lucas | 15471592 | @Luffev |
-| Pablo | 14778630 | @Pabl0Maciel |
-| Andressa | 15415887 | @Andressa-Nardy |
+## Integrantes
+
+| Nome | Nº USP | GitHub |
+|---|---|---|
+| Lucas Fernandes Antunes | 15471592 | @Luffev |
+| Pablo Maciel | 14778630 | @Pabl0Maciel |
+| Andressa Nardy | 15415887 | @Andressa-Nardy |
 
 Back-end de uma máquina de café automática, desenvolvido para a disciplina
 Engenharia de Sistemas de Informação (EACH-USP). Todas as regras da máquina
