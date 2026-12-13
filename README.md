@@ -1,12 +1,16 @@
 # API REST da Máquina de Café
 
+| Lucas | 15471592 | @Luffev |
+| Pablo | 14778630 | @Pabl0Maciel |
+| Andressa | 15415887 | @Andressa-Nardy |
+
 Back-end de uma máquina de café automática, desenvolvido para a disciplina
 Engenharia de Sistemas de Informação (EACH-USP). Todas as regras da máquina
 (cardápio, estoque, crédito, preparo, manutenção e relatório) ficam na API; o
 painel físico seria apenas um cliente.
 
 - **Stack:** Python 3.11+, FastAPI, SQLAlchemy 2, SQLite, Pydantic 2
-- **Testes:** pytest + pytest-cov: 238 testes, cobertura de 99,7 %
+- **Testes:** pytest + pytest-cov: 242 testes, cobertura de 99,7 %
 - **Qualidade:** ruff (0 violações), radon (complexidade média 1,7, nota A)
 - **Documentação da API:** Swagger em `/docs`, OpenAPI em `docs/openapi.json`, coleção Postman em `docs/postman/`
 
