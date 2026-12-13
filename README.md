@@ -1,8 +1,12 @@
 # API REST da Máquina de Café
 
-| Lucas | 15471592 | @Luffev |
-| Pablo | 14778630 | @Pabl0Maciel |
-| Andressa | 15415887 | @Andressa-Nardy |
+## Integrantes
+
+| Nome | Nº USP | GitHub |
+|---|---|---|
+| Lucas Fernandes Antunes | 15471592 | @Luffev |
+| Pablo Maciel | 14778630 | @Pabl0Maciel |
+| Andressa Nardy | 15415887 | @Andressa-Nardy |
 
 Back-end de uma máquina de café automática, desenvolvido para a disciplina
 Engenharia de Sistemas de Informação (EACH-USP). Todas as regras da máquina
@@ -24,7 +28,7 @@ painel físico seria apenas um cliente.
 | 4. Documento de projeto (padrões e diagrama) | [`docs/documento_projeto.md`](docs/documento_projeto.md) |
 | 5. Histórico de contribuições | `git log` / aba *Insights → Contributors* do GitHub |
 | 6. Declaração individual | [`docs/contribuicoes.md`](docs/contribuicoes.md) |
-| 7. Vídeo | roteiro em [`docs/roteiro_video.md`](docs/roteiro_video.md) |
+| 7. Vídeo | link enviado junto com a entrega |
 
 ## Como rodar
 

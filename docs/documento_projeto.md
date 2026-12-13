@@ -227,7 +227,7 @@ hierarquia de classes. A receita é lida do banco e passada a
 
 - **Relógio injetado** (`Relogio`, um `Protocol`). O preparo termina por
   horário (RN04). Com o relógio injetado, os testes avançam o tempo sem `sleep`
-  e a suíte de 238 testes roda em cerca de 8 s.
+  e a suíte de 242 testes roda em cerca de 8 s.
 - **Status calculado na consulta** (sugestão do enunciado). O pedido guarda
   `previsao_termino`; toda operação chama `sincronizar_preparo()` antes de agir.
   Não há thread nem timer, e o comportamento continua correto após reiniciar a
