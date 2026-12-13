@@ -333,3 +333,18 @@ def test_pedido_cancelado_nao_conta_para_a_limpeza(cliente, definir_preparos):
     cliente.cancelar_pedido(pedido.id)
     status = cliente.consultar_status()
     assert (status.estado, status.preparos_desde_limpeza) == ("PRONTA", 29)
+
+
+def test_troco_funciona_em_manutencao(cliente, operador):
+    cliente.inserir_credito(10)
+    operador.entrar_manutencao()
+    assert cliente.devolver_troco() == 1000
+    assert cliente.consultar_status().credito_centavos == 0
+
+
+def test_chocolate_quente_nao_consome_cafe(cliente, operador):
+    cliente.inserir_credito(10)
+    cliente.criar_pedido(CHOCOLATE, 0)
+    estoque = niveis(operador)
+    assert estoque[Item.CAFE] == 500
+    assert estoque[Item.CHOCOLATE] == 370
