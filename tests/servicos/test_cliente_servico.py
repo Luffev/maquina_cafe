@@ -348,4 +348,3 @@ def test_chocolate_quente_nao_consome_cafe(cliente, operador):
     estoque = niveis(operador)
     assert estoque[Item.CAFE] == 500
     assert estoque[Item.CHOCOLATE] == 370
-    
