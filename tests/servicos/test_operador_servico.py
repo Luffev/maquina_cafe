@@ -205,3 +205,27 @@ def test_relatorio_com_periodo_invertido(operador):
     with pytest.raises(DadosInvalidos) as excecao:
         operador.gerar_relatorio(date(2026, 3, 12), date(2026, 3, 11))
     assert excecao.value.codigo == "PERIODO_INVALIDO"
+
+
+def test_relatorio_usa_o_preco_cobrado_em_cada_pedido(cliente, operador, relogio):
+    comprar(cliente, relogio, EXPRESSO)  # cobrado a R$ 4,00
+    operador.alterar_preco(EXPRESSO, 3)
+    comprar(cliente, relogio, EXPRESSO)  # cobrado a R$ 3,00
+
+    expresso = operador.gerar_relatorio().por_bebida[0]
+
+    assert (expresso.quantidade, expresso.faturamento_centavos) == (2, 700)
+
+
+def test_reabastecer_copos_ate_a_capacidade(operador, definir_estoque):
+    definir_estoque(Item.COPOS, 8)
+
+    assert operador.consultar_estoque().alertas == [Item.COPOS]
+
+    operador.entrar_manutencao()
+    situacao = operador.reabastecer("copos", 42)
+
+    assert (situacao.atual, situacao.nivel_baixo) == (50, False)
+
+    with pytest.raises(LimiteExcedido):
+        operador.reabastecer("copos", 1)
