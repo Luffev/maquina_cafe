@@ -39,4 +39,4 @@ app/servicos/preparo.py                   20      0      4      0   100%
 ----------------------------------------------------------------------------------
 TOTAL                                    931      2     66      1    99%
 Required test coverage of 75.0% reached. Total coverage: 99.70%
-238 passed in 7.81s
+242 passed in 8.16s
