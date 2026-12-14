@@ -95,7 +95,7 @@ Os módulos de regra ficaram altos: `dominio/estados.py` 100,
 | | SLOC |
 |---|---:|
 | Código de produção (`app/`) | 1 344 |
-| Código de teste (`tests/`) | 1 066 |
+| Código de teste (`tests/`) | 1 091 |
 
 ## 3. Como reproduzir
 
