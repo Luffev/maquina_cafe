@@ -8,8 +8,7 @@
 | Pablo Maciel | 14778630 | @Pabl0Maciel |
 | Andressa Nardy | 15415887 | @Andressa-Nardy |
 
-Back-end de uma máquina de café automática, desenvolvido para a disciplina
-Engenharia de Sistemas de Informação (EACH-USP). Todas as regras da máquina
+Todas as regras da máquina
 (cardápio, estoque, crédito, preparo, manutenção e relatório) ficam na API; o
 painel físico seria apenas um cliente.
 
